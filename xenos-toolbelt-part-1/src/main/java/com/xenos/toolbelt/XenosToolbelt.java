@@ -1,0 +1,37 @@
+package com.xenos.toolbelt;
+
+import com.mojang.logging.LogUtils;
+import com.xenos.toolbelt.block.ModBlocks;
+import com.xenos.toolbelt.loadout.Loadout;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.slf4j.Logger;
+
+import java.util.function.Supplier;
+
+@Mod(XenosToolbelt.MODID)
+public final class XenosToolbelt {
+    public static final String MODID = "xenostoolbelt";
+    public static final Logger LOG = LogUtils.getLogger();
+
+    private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MODID);
+
+    /** The player's gear: what they own, what is equipped, charges and cooldowns. Kept across death. */
+    public static final Supplier<AttachmentType<Loadout>> LOADOUT = ATTACHMENTS.register("loadout",
+            () -> AttachmentType.builder(() -> new Loadout()).serialize(Loadout.CODEC).copyOnDeath().build());
+
+    public XenosToolbelt(IEventBus modBus, ModContainer container) {
+        ATTACHMENTS.register(modBus);
+        ModBlocks.BLOCKS.register(modBus);
+        ModBlocks.ITEMS.register(modBus);
+        modBus.addListener(ModBlocks::addToCreativeTabs);
+        container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+    }
+}
